@@ -1,0 +1,35 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\MainController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ArticleController;
+
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register web routes for your application. These
+| routes are loaded by the RouteServiceProvider and all of them will
+| be assigned to the "web" middleware group. Make something great!
+|
+*/
+
+Route::get('/', [MainController::class, 'index'])->name('home');
+Route::get('/about-us', function () {
+    return view('about');
+})->name('about');
+Route::get('/contacts', function() {
+    $contacts = [
+        'email' => 'newswiremail@example.com',
+        'phone' => '+7 (999) 888-77-66',
+        'address' => 'Россия, Москва'
+    ];
+
+    return view('contacts', ['contacts' => $contacts]);
+})->name('contacts');
+Route::get('/galery/{id}', [MainController::class, 'galery'])->whereNumber('id');
+Route::get('/signin', [AuthController::class, 'create'])->name('signin');
+Route::post('/signin', [AuthController::class, 'registration']);
+Route::get('/articles', [ArticleController::class, 'index'])->name('articles');
