@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Article;
+use App\Models\Comment;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class CommentController extends Controller
+{
+    public function store(Request $request, Article $article)
+    {
+        $this->authorize('create-comment');
+
+        $data = $request->validate([
+            'content' => 'required|string|max:1000',
+        ]);
+
+        $comment = new Comment();
+        $comment->content = $data['content'];
+        $comment->user_id = Auth::id();
+        $comment->article_id = $article->id;
+        $comment->save();
+
+        return redirect()->route('articles.show', $article);
+    }
+
+    public function edit(Comment $comment)
+    {
+        $this->authorize('update-comment');
+
+        return view('comments.edit', compact('comment'));
+    }
+
+    public function update(Request $request, Comment $comment)
+    {
+        $this->authorize('update-comment');
+
+        $data = $request->validate([
+            'content' => 'required|string|max:1000',
+        ]);
+
+        $comment->content = $data['content'];
+        $comment->save();
+
+        return redirect()->route('articles.show', $comment->article_id);
+    }
+
+    public function destroy(Comment $comment)
+    {
+        $this->authorize('delete-comment');
+
+        $articleId = $comment->article_id;
+
+        $comment->delete();
+
+        return redirect()->route('articles.show', $articleId);
+    }
+}
+
